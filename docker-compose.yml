@@ -1,0 +1,73 @@
+# Cluster du pipeline : 1 maître, 2 workers et Jupyter
+name: pipeline-diabete
+
+# Réglages communs à tous les nœuds
+x-noeud: &noeud
+  image: cluster-diabete:1.0
+  pull_policy: never
+  networks: [reseau-diabete]
+  stop_grace_period: 30s
+
+services:
+
+  diabete-master:
+    <<: *noeud
+    build: ./hadoop
+    container_name: diabete-master
+    hostname: diabete-master
+    environment:
+      ROLE: master
+    ports:
+      - "9870:9870"     # HDFS
+      - "8088:8088"     # YARN
+      - "19888:19888"   # historique MapReduce
+    volumes:
+      - namenode:/hadoop/dfs/name
+      - ./data:/root/data
+    mem_limit: 1280m
+
+  diabete-worker1:
+    <<: *noeud
+    container_name: diabete-worker1
+    hostname: diabete-worker1
+    environment:
+      ROLE: worker
+    volumes:
+      - datanode1:/hadoop/dfs/data
+    mem_limit: 2560m
+    depends_on: [diabete-master]
+
+  diabete-worker2:
+    <<: *noeud
+    container_name: diabete-worker2
+    hostname: diabete-worker2
+    environment:
+      ROLE: worker
+    volumes:
+      - datanode2:/hadoop/dfs/data
+    mem_limit: 2560m
+    depends_on: [diabete-master]
+
+  diabete-jupyter:
+    <<: *noeud
+    container_name: diabete-jupyter
+    hostname: diabete-jupyter
+    environment:
+      ROLE: jupyter
+    ports:
+      - "127.0.0.1:8889:8888"   # JupyterLab
+      - "127.0.0.1:4040:4040"   # interface du Driver Spark
+    volumes:
+      - ./notebooks:/root/notebooks
+      - ./data:/root/data
+    mem_limit: 1536m
+    depends_on: [diabete-master, diabete-worker1, diabete-worker2]
+
+networks:
+  reseau-diabete:
+    name: reseau-diabete
+
+volumes:
+  namenode:
+  datanode1:
+  datanode2:

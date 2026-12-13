@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- yarn-site.xml : gestion des ressources du cluster -->
+<configuration>
+
+  <!-- Le ResourceManager tourne sur diabete-master -->
+  <property>
+    <name>yarn.resourcemanager.hostname</name>
+    <value>diabete-master</value>
+  </property>
+
+  <!-- Service de Shuffle pour MapReduce -->
+  <property>
+    <name>yarn.nodemanager.aux-services</name>
+    <value>mapreduce_shuffle</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.aux-services.mapreduce_shuffle.class</name>
+    <value>org.apache.hadoop.mapred.ShuffleHandler</value>
+  </property>
+
+  <!-- Bibliothèques Hadoop disponibles pour les tâches -->
+  <property>
+    <name>yarn.application.classpath</name>
+    <value>/usr/local/hadoop/etc/hadoop:/usr/local/hadoop/share/hadoop/common/lib/*:/usr/local/hadoop/share/hadoop/common/*:/usr/local/hadoop/share/hadoop/hdfs:/usr/local/hadoop/share/hadoop/hdfs/lib/*:/usr/local/hadoop/share/hadoop/hdfs/*:/usr/local/hadoop/share/hadoop/mapreduce/*:/usr/local/hadoop/share/hadoop/yarn:/usr/local/hadoop/share/hadoop/yarn/lib/*:/usr/local/hadoop/share/hadoop/yarn/*</value>
+  </property>
+
+  <!-- Ressources que chaque worker offre aux tâches : 1,75 Go et 2 cœurs -->
+  <property>
+    <name>yarn.nodemanager.resource.memory-mb</name>
+    <value>1792</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.resource.cpu-vcores</name>
+    <value>2</value>
+  </property>
+
+  <!-- Plus petite et plus grande demande acceptée -->
+  <property>
+    <name>yarn.scheduler.minimum-allocation-mb</name>
+    <value>256</value>
+  </property>
+  <property>
+    <name>yarn.scheduler.maximum-allocation-mb</name>
+    <value>1792</value>
+  </property>
+
+  <!-- Contrôles de mémoire désactivés : Docker plafonne déjà les conteneurs -->
+  <property>
+    <name>yarn.nodemanager.pmem-check-enabled</name>
+    <value>false</value>
+  </property>
+  <property>
+    <name>yarn.nodemanager.vmem-check-enabled</name>
+    <value>false</value>
+  </property>
+
+  <!-- Seuil d'alerte du disque relevé à 99 % (disque virtuel de Docker) -->
+  <property>
+    <name>yarn.nodemanager.disk-health-checker.max-disk-utilization-per-disk-percentage</name>
+    <value>99</value>
+  </property>
+
+</configuration>

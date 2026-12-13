@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- core-site.xml : réglages communs à tout Hadoop -->
+<configuration>
+
+  <!-- Adresse de HDFS : le NameNode sur diabete-master, port 9000 -->
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://diabete-master:9000</value>
+  </property>
+
+</configuration>
