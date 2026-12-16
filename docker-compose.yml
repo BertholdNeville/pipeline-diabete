@@ -63,6 +63,37 @@ services:
     mem_limit: 1536m
     depends_on: [diabete-master, diabete-worker1, diabete-worker2]
 
+
+  diabete-kafka:
+    image: apache/kafka:3.8.0
+    container_name: diabete-kafka
+    hostname: diabete-kafka
+    networks:
+      - reseau-diabete
+    ports:
+      - "127.0.0.1:9094:9094"   # Kafka depuis Windows
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNE://:9092,CONTROLEUR://:9093,EXTERNE://:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNE://diabete-kafka:9092,EXTERNE://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNE:PLAINTEXT,CONTROLEUR:PLAINTEXT,EXTERNE:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLEUR
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNE
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@diabete-kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 2
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: "-Xmx256m -Xms256m"
+    volumes:
+      - kafka:/var/lib/kafka/data
+    mem_limit: 640m
+    stop_grace_period: 30s
+
 networks:
   reseau-diabete:
     name: reseau-diabete
@@ -71,3 +102,4 @@ volumes:
   namenode:
   datanode1:
   datanode2:
+  kafka:
