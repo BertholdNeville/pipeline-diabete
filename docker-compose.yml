@@ -1,4 +1,4 @@
-# Cluster du pipeline : 1 maître, 2 workers et Jupyter
+# Cluster du pipeline : 1 maître, 2 workers, Jupyter, Kafka et l'application
 name: pipeline-diabete
 
 # Réglages communs à tous les nœuds
@@ -63,7 +63,6 @@ services:
     mem_limit: 1536m
     depends_on: [diabete-master, diabete-worker1, diabete-worker2]
 
-
   diabete-kafka:
     image: apache/kafka:3.8.0
     container_name: diabete-kafka
@@ -93,6 +92,19 @@ services:
       - kafka:/var/lib/kafka/data
     mem_limit: 640m
     stop_grace_period: 30s
+
+  diabete-app:
+    build: ./app
+    image: lenevsky237/diabete-app:1.0
+    container_name: diabete-app
+    networks:
+      - reseau-diabete
+    ports:
+      - "127.0.0.1:8501:8501"   # application Streamlit
+    environment:
+      KAFKA_BOOTSTRAP: diabete-kafka:9092
+    mem_limit: 512m
+    depends_on: [diabete-kafka]
 
 networks:
   reseau-diabete:
